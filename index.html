@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sana Bir Sorum Var</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Figtree:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#07242b;
+    --teal:#0c3540;
+    --teal-2:#103f49;
+    --gold:#f2c879;
+    --gold-soft:#e9b65a;
+    --gold-deep:#d99a4e;
+    --coral:#f37b5b;
+    --rose:#ef9a86;
+    --rose-deep:#d97a64;
+    --aqua:#5bbfb0;
+    --cream:#f9f3e8;
+    --muted:#9bbfc1;
+    --line:rgba(242,200,121,0.26);
+    --line-soft:rgba(249,243,232,0.10);
+    --panel:rgba(9,40,47,0.58);
+    --panel-2:rgba(6,30,36,0.55);
+    --shadow:0 34px 90px -34px rgba(0,0,0,0.85);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Figtree",sans-serif;
+    color:var(--cream);
+    background:
+      radial-gradient(135% 80% at 50% 118%, rgba(243,123,91,0.40) 0%, rgba(242,200,121,0.16) 26%, rgba(12,53,64,0) 56%),
+      radial-gradient(90% 60% at 84% 8%, rgba(91,191,176,0.12) 0%, rgba(12,53,64,0) 55%),
+      linear-gradient(180deg, #061f25 0%, #0a313b 58%, #0f404a 100%);
+    background-attachment:fixed;
+    min-height:100dvh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ince film greni — premium mat doku */
+  body::after{
+    content:""; position:fixed; inset:0; z-index:3; pointer-events:none;
+    opacity:.045; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* canvas: yıldızlar + havai fişek */
+  #fx{
+    position:fixed; inset:0;
+    width:100%; height:100%;
+    z-index:0; pointer-events:none;
+  }
+
+  .stage{ position:relative; z-index:1; }
+
+  .screen{
+    display:none;
+    min-height:100dvh;
+    padding:46px 20px 70px;
+    opacity:0;
+    transition:opacity .9s ease;
+  }
+  .screen.active{ display:flex; }
+  .screen > *{ margin:auto; }   /* taşınca kesilmeden kaydırılabilir merkezleme */
+  .screen.shown{ opacity:1; }
+
+  /* ---------- 1. EKRAN: SORU ---------- */
+  .card{
+    width:min(620px,100%);
+    text-align:center;
+    padding:clamp(34px,6vw,64px) clamp(26px,5vw,56px);
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:26px;
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(10px);
+    position:relative;
+  }
+  .card::before{
+    content:""; position:absolute; inset:9px;
+    border:1px solid var(--line-soft);
+    border-radius:18px; pointer-events:none;
+  }
+
+  .seal{
+    width:60px; height:60px; margin:0 auto 20px;
+    border-radius:50%;
+    display:grid; place-items:center;
+    color:var(--gold);
+    border:1px solid var(--gold);
+    box-shadow:0 0 0 5px rgba(242,200,121,.07), inset 0 0 18px rgba(242,200,121,.10);
+    font-size:1.5rem;
+    position:relative;
+  }
+  .seal::after{
+    content:""; position:absolute; inset:5px;
+    border:1px dashed rgba(242,200,121,.45); border-radius:50%;
+  }
+
+  .eyebrow{
+    font-style:italic;
+    font-family:"Fraunces",serif;
+    font-size:clamp(1.05rem,3.4vw,1.35rem);
+    color:var(--gold);
+    letter-spacing:.02em;
+    margin:0 0 14px;
+  }
+  h1{
+    font-family:"Fraunces",serif;
+    font-weight:600;
+    font-size:clamp(2.2rem,7.6vw,3.5rem);
+    line-height:1.06;
+    margin:0 0 10px;
+    color:var(--cream);
+    letter-spacing:-.01em;
+  }
+  h1 .accent{
+    font-style:italic; font-weight:600;
+    background:linear-gradient(100deg, var(--gold) 0%, var(--coral) 60%, var(--rose) 100%);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:var(--coral);
+  }
+  .divider{
+    width:64px; height:1px; margin:18px auto 0;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    position:relative;
+  }
+  .divider::after{
+    content:"♥"; position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+    font-size:.7rem; color:var(--gold); background:transparent;
+  }
+
+  .lead{
+    color:var(--muted);
+    font-size:clamp(.95rem,3.4vw,1.05rem);
+    max-width:40ch; margin:6px auto 0; line-height:1.6;
+  }
+
+  .answers{
+    margin-top:34px;
+    display:flex; gap:16px;
+    align-items:center; justify-content:center;
+    flex-wrap:wrap;
+    min-height:60px;
+  }
+
+  .btn{
+    font-family:"Figtree",sans-serif;
+    font-weight:600;
+    font-size:1rem;
+    letter-spacing:.02em;
+    padding:15px 38px;
+    border-radius:999px;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .25s ease, box-shadow .3s ease, background .3s ease;
+  }
+  .btn-yes{
+    color:#07242b;
+    background:linear-gradient(135deg,var(--gold) 0%,var(--rose) 120%);
+    box-shadow:0 12px 30px -8px rgba(243,123,91,.6), 0 0 0 0 rgba(242,200,121,.5);
+    animation:glow 2.6s ease-in-out infinite;
+  }
+  .btn-yes:hover{ transform:translateY(-2px) scale(1.04); }
+  @keyframes glow{
+    0%,100%{ box-shadow:0 12px 30px -8px rgba(243,123,91,.55), 0 0 0 0 rgba(242,200,121,.0); }
+    50%{ box-shadow:0 16px 40px -8px rgba(243,123,91,.7), 0 0 26px 4px rgba(242,200,121,.25); }
+  }
+  .btn-no{
+    color:#fff;
+    background:linear-gradient(135deg,#e8424f 0%,#c0392b 100%);
+    border:1.5px solid #ff7a72;
+    box-shadow:0 12px 30px -10px rgba(232,66,79,.65);
+  }
+  .btn-no:hover{ background:linear-gradient(135deg,#ef5560 0%,#cb4133 100%); }
+
+  .quip{
+    margin-top:18px; min-height:1.4em;
+    font-family:"Fraunces",serif;
+    font-style:italic; font-size:1.15rem;
+    color:var(--gold-soft);
+    opacity:0; transition:opacity .4s ease;
+  }
+  .quip.on{ opacity:1; }
+
+  /* ---------- 2. EKRAN: PLAN ---------- */
+  .plan{
+    width:min(720px,100%);
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:26px;
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(10px);
+    padding:clamp(28px,5vw,48px);
+  }
+  .plan-head{ text-align:center; margin-bottom:30px; }
+  .plan-head h2{
+    font-family:"Fraunces",serif;
+    font-weight:600; font-size:clamp(1.9rem,6vw,2.7rem);
+    margin:0 0 8px;
+  }
+  .plan-head p{ color:var(--muted); margin:0; }
+
+  .field{ margin-bottom:26px; }
+  .hint{ display:block; margin-top:7px; font-size:.8rem; color:var(--muted); }
+  .field > label, .block-label{
+    display:block;
+    font-size:.78rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:.16em;
+    color:var(--gold); margin-bottom:11px;
+  }
+
+  input[type=text], input[type=email], input[type=date], input[type=time], textarea{
+    width:100%;
+    font-family:"Figtree",sans-serif; font-size:1rem;
+    color:var(--cream);
+    background:var(--panel-2);
+    border:1px solid var(--line-soft);
+    border-radius:14px;
+    padding:14px 16px;
+    transition:border-color .25s ease, box-shadow .25s ease;
+  }
+  input::placeholder, textarea::placeholder{ color:#6f9498; }
+  input:focus, textarea:focus{
+    outline:none;
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(242,200,121,.14);
+  }
+  textarea{ resize:vertical; min-height:90px; line-height:1.55; }
+  /* takvim/saat ikonlarını okunur yap */
+  input[type=date]::-webkit-calendar-picker-indicator,
+  input[type=time]::-webkit-calendar-picker-indicator{
+    filter:invert(.8) sepia(1) saturate(3) hue-rotate(330deg);
+    cursor:pointer;
+  }
+
+  .activities{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+  }
+  .act{
+    text-align:left;
+    background:var(--panel-2);
+    border:1px solid var(--line-soft);
+    border-radius:16px;
+    padding:15px 16px 15px 19px;
+    cursor:pointer;
+    transition:border-color .2s ease, transform .15s ease, background .2s ease;
+    display:flex; gap:13px; align-items:center;
+    position:relative; overflow:hidden;
+    --ac:var(--gold);
+  }
+  .act::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:var(--ac); opacity:.6;
+  }
+  .act[data-act="Akşam Yemeği"]{ --ac:var(--coral); }
+  .act[data-act="Kahvaltı"]{ --ac:var(--gold); }
+  .act[data-act="Bir Kahve"]{ --ac:#c98a5e; }
+  .act[data-act="Tatil"]{ --ac:var(--aqua); }
+  .act:hover{ transform:translateY(-2px); border-color:var(--ac); }
+  .act .ic{
+    flex:0 0 auto;
+    width:48px; height:48px; border-radius:13px;
+    display:grid; place-items:center;
+    color:var(--ac);
+    background:rgba(255,255,255,.05);
+    background:color-mix(in srgb, var(--ac) 16%, transparent);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--ac) 42%, transparent);
+  }
+  .act .ic svg{ width:25px; height:25px; display:block; }
+  .act .t{ font-family:"Fraunces",serif; font-size:1.28rem; font-weight:600; color:var(--cream); }
+  .act .s{ font-size:.82rem; color:var(--muted); margin-top:1px; }
+  .act.sel{
+    border-color:var(--ac);
+    background:rgba(255,255,255,.04);
+    box-shadow:0 0 0 1.5px var(--ac) inset, 0 16px 34px -18px var(--ac);
+  }
+  .act.sel::before{ opacity:1; width:5px; }
+
+  .detail{
+    margin-top:18px;
+    border-top:1px dashed var(--line);
+    padding-top:22px;
+    display:none;
+  }
+  .detail.on{ display:block; animation:slideIn .45s ease; }
+  @keyframes slideIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;} }
+
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+  .send{
+    width:100%;
+    margin-top:8px;
+    padding:17px;
+    font-size:1.05rem;
+    color:#07242b;
+    background:linear-gradient(135deg,var(--gold) 0%,var(--rose) 120%);
+    border:none; border-radius:14px;
+    font-weight:700; cursor:pointer;
+    transition:transform .2s ease, opacity .2s ease;
+  }
+  .send:hover{ transform:translateY(-2px); }
+  .send:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+
+  .note-line{
+    margin-top:14px; min-height:1.3em; text-align:center;
+    font-size:.9rem; color:var(--rose);
+  }
+
+  /* ---------- 3. EKRAN: BİTTİ ---------- */
+  .done{
+    width:min(560px,100%); text-align:center;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:26px;
+    box-shadow:var(--shadow);
+    backdrop-filter:blur(10px);
+    padding:clamp(34px,6vw,56px);
+  }
+  .done .heart{ font-size:3rem; }
+  .check{
+    width:84px; height:84px; margin:0 auto 6px;
+    border-radius:50%;
+    display:grid; place-items:center;
+    background:radial-gradient(circle at 50% 35%, rgba(242,200,121,.30), rgba(243,123,91,.14));
+    border:1px solid var(--gold);
+    box-shadow:0 0 0 6px rgba(242,200,121,.08), 0 14px 36px -14px rgba(243,123,91,.6);
+    animation:pop .5s cubic-bezier(.2,1.3,.4,1) both;
+  }
+  .check svg{ width:42px; height:42px; }
+  .check path{
+    fill:none; stroke:var(--gold); stroke-width:3.4;
+    stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray:48; stroke-dashoffset:48;
+    animation:draw .5s ease .25s forwards;
+  }
+  @keyframes pop{ from{transform:scale(.4); opacity:0;} to{transform:scale(1); opacity:1;} }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  .badge{
+    display:inline-block; margin:2px auto 0;
+    font-size:.72rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--gold); border:1px solid var(--line); border-radius:999px;
+    padding:6px 14px;
+  }
+  .done h2{
+    font-family:"Fraunces",serif;
+    font-weight:600; font-size:clamp(2rem,6vw,2.8rem);
+    margin:10px 0 8px;
+  }
+  .done p{ color:var(--muted); margin:0 auto 22px; max-width:34ch; line-height:1.6; }
+  .summary{
+    text-align:left;
+    background:var(--panel-2);
+    border:1px solid var(--line-soft);
+    border-radius:16px;
+    padding:20px 22px; margin:0 auto 24px;
+  }
+  .summary-wrap{ margin-bottom:22px; }
+  .summary-wrap .summary{ margin-bottom:0; border-radius:0 0 16px 16px; border-top:none; }
+  .summary-title{
+    text-align:left;
+    background:linear-gradient(135deg, rgba(242,200,121,.16), rgba(243,123,91,.10));
+    border:1px solid var(--line-soft); border-bottom:none;
+    border-radius:16px 16px 0 0;
+    padding:13px 22px;
+    font-family:"Fraunces",serif; font-size:1.25rem; font-weight:600;
+    color:var(--gold);
+  }
+  .fineprint{
+    text-align:left;
+    font-size:.78rem; color:var(--muted); font-style:italic;
+    padding:12px 22px 0;
+  }
+  .gcal{
+    display:inline-flex; align-items:center; gap:9px;
+    text-decoration:none;
+    font-family:"Figtree",sans-serif; font-weight:600; font-size:.98rem;
+    color:var(--cream);
+    background:rgba(249,243,232,0.06);
+    border:1.5px solid var(--gold);
+    border-radius:14px;
+    padding:13px 24px; margin-bottom:18px;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .gcal:hover{ transform:translateY(-2px); background:rgba(242,200,121,.12); }
+  .gcal .gcal-ic{ font-size:1.15rem; }
+  .summary .s-row{ display:flex; justify-content:space-between; gap:14px; padding:7px 0; font-size:.95rem; }
+  .summary .s-row + .s-row{ border-top:1px solid var(--line-soft); }
+  .summary .s-k{ color:var(--muted); }
+  .summary .s-v{ color:var(--cream); font-weight:600; text-align:right; }
+  .restart{
+    background:none; border:none; cursor:pointer;
+    color:var(--gold); font-family:"Fraunces",serif;
+    font-style:italic; font-size:1.1rem;
+  }
+
+  .footnote{
+    position:fixed; bottom:14px; left:0; right:0;
+    text-align:center; font-size:.74rem; color:#5c5072;
+    z-index:1; pointer-events:none;
+  }
+
+  @media (max-width:560px){
+    .activities{ grid-template-columns:1fr; }
+    .row2{ grid-template-columns:1fr; }
+    .answers{ gap:14px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .btn-yes{ animation:none; }
+    .screen{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div class="stage">
+
+  <!-- ============ EKRAN 1: SORU ============ -->
+  <section id="screen-ask" class="screen active shown">
+    <div class="card">
+      <div class="seal">♥</div>
+      <p class="eyebrow">sana küçük bir sorum olacak…</p>
+      <h1>Benimle bir <span class="accent">randevuya</span> çıkar mısın?</h1>
+      <p class="lead">Cevabını merakla bekliyorum. (Küçük bir ipucu: doğru tuş seni kaçırmaz.)</p>
+      <div class="divider"></div>
+      <div class="answers">
+        <button type="button" class="btn btn-yes" id="yesBtn">Evet</button>
+        <button type="button" class="btn btn-no" id="noBtn">Hayır</button>
+      </div>
+      <p class="quip" id="quip"></p>
+    </div>
+  </section>
+
+  <!-- ============ EKRAN 2: PLAN ============ -->
+  <section id="screen-plan" class="screen">
+    <div class="plan">
+      <div class="plan-head">
+        <h2>Bunu duyduğuma bayıldım ✨</h2>
+        <p>Şimdi planı birlikte yapalım.</p>
+      </div>
+
+      <form id="planForm" novalidate>
+        <div class="field">
+          <label for="name">Adın</label>
+          <input type="text" id="name" name="ad" placeholder="ismini yaz…" autocomplete="name">
+        </div>
+
+        <div class="field">
+          <label for="email">E-posta adresin</label>
+          <input type="email" id="email" name="email" placeholder="ornek@mail.com" autocomplete="email">
+          <span class="hint">Etkinlik özetini sana da iletelim diye.</span>
+        </div>
+
+        <div class="field">
+          <span class="block-label">Ne yapalım?</span>
+          <div class="activities" id="acts">
+            <div class="act" data-act="Akşam Yemeği" data-mode="time">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1.1 6.2a4 4 0 0 1-7.8 0L7 3Z"/><path d="M12 15v5"/><path d="M8 20h8"/></svg></span>
+              <span><span class="t">Akşam Yemeği</span><br><span class="s">Mum ışığı, güzel bir sofra</span></span>
+            </div>
+            <div class="act" data-act="Kahvaltı" data-mode="time">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"/><path d="M7 17a5 5 0 0 1 10 0"/><path d="M12 3v3"/><path d="M4.6 9.4 6 10.8"/><path d="M19.4 9.4 18 10.8"/><path d="M2 21h20"/></svg></span>
+              <span><span class="t">Kahvaltı</span><br><span class="s">Güne birlikte başlayalım</span></span>
+            </div>
+            <div class="act" data-act="Bir Kahve" data-mode="time">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h12v4.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8Z"/><path d="M17 9h1.6a2.4 2.4 0 0 1 0 4.8H17"/><path d="M9 2.6c.6.7.6 1.3 0 2M12.5 2.6c.6.7.6 1.3 0 2"/><path d="M5 21h12"/></svg></span>
+              <span><span class="t">Bir Kahve</span><br><span class="s">Uzun, keyifli bir sohbet</span></span>
+            </div>
+            <div class="act" data-act="Tatil" data-mode="trip">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.3 16 11.5l3.6-3.6c1.4-1.4 1.9-3.3 1.4-3.8-.5-.5-2.4 0-3.8 1.4L13.6 9 5.8 7.2c-.4-.1-.8.1-1 .4l-.3.5c-.2.4-.1.9.3 1.2L9 12l-2 3H4.2l-1 1 2.9 1.9L8 20.8l1-1V17l3-2 3.6 3.6c.3.4.8.5 1.2.3l.5-.3c.3-.2.5-.6.5-1Z"/></svg></span>
+              <span><span class="t">Tatil</span><br><span class="s">Birlikte kaçalım</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Yemek / Kahvaltı / Kahve detayları -->
+        <div class="detail" id="detailTime">
+          <div class="row2">
+            <div>
+              <span class="block-label">Tarih</span>
+              <input type="date" id="d-date">
+            </div>
+            <div>
+              <span class="block-label">Saat</span>
+              <input type="time" id="d-time">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tatil detayları -->
+        <div class="detail" id="detailTrip">
+          <div class="field" style="margin-bottom:16px">
+            <span class="block-label">Nereye gidelim? (önerin)</span>
+            <textarea id="t-idea" placeholder="aklındaki yeri ya da fikri yaz… (örn. Kapadokya, deniz kenarı, bir dağ evi…)"></textarea>
+          </div>
+          <div class="field" style="margin-bottom:6px">
+            <span class="block-label">Ne zaman düşünüyorsun?</span>
+            <input type="date" id="t-date">
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:24px">
+          <label for="note">Eklemek istediğin bir not? (isteğe bağlı)</label>
+          <textarea id="note" name="not" placeholder="küçük bir mesaj bırakabilirsin…"></textarea>
+        </div>
+
+        <button type="submit" class="send" id="sendBtn" disabled>Planı Gönder</button>
+        <p class="note-line" id="formMsg"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ EKRAN 3: BİTTİ ============ -->
+  <section id="screen-done" class="screen">
+    <div class="done">
+      <div class="check">
+        <svg viewBox="0 0 48 48"><path d="M12 25 l8 8 l16 -18"/></svg>
+      </div>
+      <span class="badge">Onaylandı</span>
+      <h2>Etkinlik oluşturuldu! 🎉</h2>
+      <p id="doneSub">Tebrikler, resmen bir planın var. Geri çekilmek artık yok. 😌</p>
+
+      <div class="summary-wrap">
+        <div class="summary-title">📋 Plan Özeti</div>
+        <div class="summary" id="summary"></div>
+        <div class="fineprint" id="fineprint"></div>
+      </div>
+
+      <a class="gcal" id="gcalBtn" href="#" target="_blank" rel="noopener">
+        <span class="gcal-ic">📅</span> Google Takvim'e ekle
+      </a>
+
+      <button type="button" class="restart" id="restartBtn">baştan başla</button>
+    </div>
+  </section>
+
+</div>
+
+<div class="footnote" id="foot"></div>
+
+<script>
+/* =======================================================================
+   AYARLAR  —  burayı kendine göre düzenle
+   ======================================================================= */
+const CONFIG = {
+  // Mesajın altına imza atılacak isim:
+  senderName: "",
+
+  // Mail buraya gelecek (mailto yedeği için gerekli):
+  recipientEmail: "seninmailin@example.com",
+
+  // Formspree adresin (otomatik mail için).
+  // formspree.io'da ücretsiz hesap aç, formunun adresini buraya yapıştır.
+  // Ayarlamazsan site mailto yedeğine geçer (mail uygulamanı hazır metinle açar).
+  formspreeEndpoint: "https://formspree.io/f/mnjkdkoe"
+};
+/* ===================================================================== */
+
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Canvas: yıldızlar + havai fişek ---------- */
+const canvas = document.getElementById("fx");
+const ctx = canvas.getContext("2d");
+let W, H, DPR;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W + "px"; canvas.style.height = H + "px";
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  makeStars();
+}
+window.addEventListener("resize", resize);
+
+let stars = [];
+function makeStars(){
+  const count = Math.round((W*H)/9000);
+  stars = [];
+  for(let i=0;i<count;i++){
+    stars.push({
+      x:Math.random()*W, y:Math.random()*H,
+      r:Math.random()*1.3+0.2,
+      base:Math.random()*0.5+0.2,
+      sp:Math.random()*1.6+0.4,
+      ph:Math.random()*Math.PI*2
+    });
+  }
+}
+
+let particles = [];
+const palette = ["#f2c879","#f37b5b","#f9f3e8","#ef9a86","#ffd9a8","#8fe3d6"];
+
+function burst(x,y,scale){
+  scale = scale || 1;
+  if(particles.length > 1500) return;   // performans güvenliği
+  const n = reduce ? 38 : Math.round(88 * scale);
+  const hue = palette[Math.floor(Math.random()*palette.length)];
+  for(let i=0;i<n;i++){
+    const ang = (Math.PI*2*i)/n + Math.random()*0.18;
+    const sp = (Math.random()*6.6 + 2.4) * scale;   // daha hızlı -> daha geniş açılır
+    particles.push({
+      x, y,
+      vx:Math.cos(ang)*sp,
+      vy:Math.sin(ang)*sp,
+      life:1, decay:Math.random()*0.008+0.005,        // daha uzun ömür
+      color:Math.random()<0.7 ? hue : palette[Math.floor(Math.random()*palette.length)],
+      size:(Math.random()*2.4+1.8) * Math.min(1.5, scale),
+      trail:[]
+    });
+  }
+}
+
+function fireShow(){
+  if(reduce){ burst(W*0.5, H*0.4, 1.2); return; }
+  const launches = 7;
+  for(let k=0;k<launches;k++){
+    setTimeout(()=>{
+      burst(W*(0.2+Math.random()*0.6), H*(0.16+Math.random()*0.4), 1.1+Math.random()*0.4);
+    }, k*380);
+  }
+}
+
+let t0 = performance.now();
+function loop(now){
+  const time = (now - t0)/1000;
+  ctx.clearRect(0,0,W,H);
+
+  // yıldızlar
+  for(const s of stars){
+    const a = s.base + Math.sin(time*s.sp + s.ph)*0.25;
+    ctx.globalAlpha = Math.max(0, Math.min(1, a));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = "#fff6e6";
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // havai fişek
+  for(let i=particles.length-1;i>=0;i--){
+    const p = particles[i];
+    p.trail.push({x:p.x,y:p.y});
+    if(p.trail.length>7) p.trail.shift();
+    p.vy += 0.04;          // yerçekimi
+    p.vx *= 0.986; p.vy *= 0.986;
+    p.x += p.vx; p.y += p.vy;
+    p.life -= p.decay;
+
+    if(p.trail.length>1){
+      ctx.beginPath();
+      ctx.moveTo(p.trail[0].x, p.trail[0].y);
+      for(const pt of p.trail) ctx.lineTo(pt.x, pt.y);
+      ctx.strokeStyle = p.color;
+      ctx.globalAlpha = Math.max(0,p.life)*0.5;
+      ctx.lineWidth = p.size*0.7;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+    ctx.globalAlpha = Math.max(0,p.life);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.shadowBlur = 9; ctx.shadowColor = p.color;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    if(p.life<=0) particles.splice(i,1);
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+resize();
+requestAnimationFrame(loop);
+
+/* ---------- Ekran geçişi ---------- */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>{
+    s.classList.remove("active","shown");
+  });
+  const el = document.getElementById(id);
+  el.classList.add("active");
+  window.scrollTo(0,0);
+  requestAnimationFrame(()=> requestAnimationFrame(()=> el.classList.add("shown")));
+}
+
+/* ---------- 1. Ekran: kaçan "Hayır" ---------- */
+const noBtn = document.getElementById("noBtn");
+const quip = document.getElementById("quip");
+const quips = [
+  "Yakalayamazsın 😄",
+  "Hadi ama, biliyorsun cevabını…",
+  "O tuş bugün izinli ✨",
+  "İpucu: diğer tuş çok daha tatlı 💛",
+  "Kalbim biraz kırıldı 🥺",
+  "Israrcısın, sevdim 😌",
+  "Bu tuş antrenmanlı, sen yorulursun 🏃",
+  "Refleksin iyi ama benimki daha iyi 😎",
+  "Pes etmiyorsun ha? Karakter bu 👏",
+  "Tamam tamam… yine de Evet diyeceksin 😏",
+  "Bu kovalamaca biraz flört gibi oldu 😅"
+];
+let qi = 0;
+
+function dodge(){
+  const btn = noBtn;
+  const vw = document.documentElement.clientWidth;
+  const vh = document.documentElement.clientHeight;
+  const bw = btn.offsetWidth, bh = btn.offsetHeight;
+  const pad = 24;
+  // yatay: kenarlardan uzak; dikey: üst/alt kenarlardan ve görev çubuğundan uzak güvenli bant
+  const xMin = pad, xMax = Math.max(xMin + 1, vw - bw - pad);
+  const yMin = Math.round(vh * 0.12);
+  const yMax = Math.max(yMin + 1, Math.round(vh * 0.82) - bh);
+  const x = Math.min(xMax, Math.max(xMin, xMin + Math.random() * (xMax - xMin)));
+  const y = Math.min(yMax, Math.max(yMin, yMin + Math.random() * (yMax - yMin)));
+  btn.style.position = "fixed";
+  btn.style.left = x + "px";
+  btn.style.top = y + "px";
+  btn.style.zIndex = 50;
+
+  let next = Math.floor(Math.random()*quips.length);
+  if(next === qi) next = (next+1) % quips.length;
+  qi = next;
+  quip.textContent = quips[qi];
+  quip.classList.add("on");
+  qi++;
+}
+noBtn.addEventListener("mouseenter", dodge);
+noBtn.addEventListener("click", (e)=>{ e.preventDefault(); dodge(); });
+noBtn.addEventListener("touchstart", (e)=>{ e.preventDefault(); dodge(); }, {passive:false});
+// imleç yaklaşınca da kaçsın
+document.addEventListener("mousemove", (e)=>{
+  if(!document.getElementById("screen-ask").classList.contains("active")) return;
+  const r = noBtn.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const dist = Math.hypot(e.clientX-cx, e.clientY-cy);
+  if(dist < 90) dodge();
+});
+
+/* görkemli havai fişek gösterisi, bitince geçiş */
+function grandFinale(done){
+  const cw = window.innerWidth, ch = window.innerHeight;
+  if(reduce){
+    burst(cw*0.5, ch*0.4, 1.4);
+    setTimeout(done, 900);
+    return;
+  }
+  // [zaman, ölçek] — sona doğru büyük ve eşzamanlı patlamalarla final
+  const seq = [
+    [0,1.2],[240,1.0],[500,1.4],[740,1.1],[1000,1.5],[1240,1.2],[1500,1.3],
+    [1760,1.1],[2000,1.7],[2020,1.4],[2120,1.6],[2280,1.8],[2300,1.5],[2460,1.9],[2480,1.6]
+  ];
+  seq.forEach(([t,sc])=>{
+    setTimeout(()=>{
+      burst(cw*(0.15+Math.random()*0.7), ch*(0.13+Math.random()*0.4), sc);
+    }, t);
+  });
+  setTimeout(done, 3200);
+}
+
+document.getElementById("yesBtn").addEventListener("click", ()=>{
+  const card = document.querySelector("#screen-ask .card");
+  card.style.transition = "opacity .6s ease, transform .6s ease";
+  card.style.opacity = "0";
+  card.style.transform = "scale(.96)";
+  quip.classList.remove("on");
+  noBtn.style.display = "none";          // kaçan tuş gösteriden çekilsin
+  burst(window.innerWidth*0.5, window.innerHeight*0.45, 1.6);
+  grandFinale(()=> show("screen-plan")); // gösteri bitince bir sonraki sayfa
+});
+
+/* ---------- 2. Ekran: plan formu ---------- */
+const acts = document.getElementById("acts");
+const detailTime = document.getElementById("detailTime");
+const detailTrip = document.getElementById("detailTrip");
+const sendBtn = document.getElementById("sendBtn");
+const nameEl = document.getElementById("name");
+const emailEl = document.getElementById("email");
+const formMsg = document.getElementById("formMsg");
+
+let chosen = null;   // {act, mode}
+let lastPlan = null; // takvim linki için ham veri
+
+acts.addEventListener("click", (e)=>{
+  const card = e.target.closest(".act");
+  if(!card) return;
+  acts.querySelectorAll(".act").forEach(a=>a.classList.remove("sel"));
+  card.classList.add("sel");
+  chosen = { act: card.dataset.act, mode: card.dataset.mode };
+
+  if(chosen.mode === "trip"){
+    detailTrip.classList.add("on");
+    detailTime.classList.remove("on");
+  }else{
+    detailTime.classList.add("on");
+    detailTrip.classList.remove("on");
+  }
+  validate();
+});
+
+["input","change"].forEach(ev=>{
+  document.getElementById("planForm").addEventListener(ev, validate);
+});
+
+function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); }
+
+function validate(){
+  let ok = nameEl.value.trim() && validEmail(emailEl.value) && chosen;
+  if(chosen){
+    if(chosen.mode === "trip"){
+      ok = ok && document.getElementById("t-idea").value.trim() && document.getElementById("t-date").value;
+    }else{
+      ok = ok && document.getElementById("d-date").value && document.getElementById("d-time").value;
+    }
+  }
+  sendBtn.disabled = !ok;
+  return ok;
+}
+
+function fmtDate(v){
+  if(!v) return "";
+  const d = new Date(v + "T00:00:00");
+  return d.toLocaleDateString("tr-TR", {day:"numeric", month:"long", year:"numeric"});
+}
+
+const ACT_EMOJI = { "Akşam Yemeği":"🍷", "Kahvaltı":"🥐", "Bir Kahve":"☕", "Tatil":"✈️" };
+
+function collect(){
+  const name = nameEl.value.trim();
+  const email = emailEl.value.trim();
+  const data = {
+    "Ad": name,
+    "E-posta": email,
+    "Etkinlik": chosen.act
+  };
+
+  // takvim için ham veri
+  lastPlan = { act: chosen.act, mode: chosen.mode, name, email,
+               dateRaw:"", timeRaw:"", idea:"", note:"" };
+
+  if(chosen.mode === "trip"){
+    const idea = document.getElementById("t-idea").value.trim();
+    const dRaw = document.getElementById("t-date").value;
+    data["Tatil Önerisi"] = idea;
+    data["Tarih"] = fmtDate(dRaw);
+    lastPlan.idea = idea; lastPlan.dateRaw = dRaw;
+  }else{
+    const dRaw = document.getElementById("d-date").value;
+    const tRaw = document.getElementById("d-time").value;
+    data["Tarih"] = fmtDate(dRaw);
+    data["Saat"] = tRaw;
+    lastPlan.dateRaw = dRaw; lastPlan.timeRaw = tRaw;
+  }
+  const note = document.getElementById("note").value.trim();
+  if(note){ data["Not"] = note; lastPlan.note = note; }
+  if(CONFIG.senderName) data["Davet Eden"] = CONFIG.senderName;
+  return data;
+}
+
+/* ---------- Google Takvim linki ---------- */
+function pad(n){ return String(n).padStart(2,"0"); }
+function googleCalUrl(){
+  if(!lastPlan) return "#";
+  const p = lastPlan;
+  const who = CONFIG.senderName ? `${CONFIG.senderName} ile` : "Randevu";
+  const title = `${p.act} ${ACT_EMOJI[p.act]||""} — ${who}`.trim();
+  let dates;
+  if(p.mode === "trip" || !p.timeRaw){
+    // tüm gün etkinliği (bitiş günü hariç tutulur, +1 gün)
+    const d = new Date(p.dateRaw + "T00:00:00");
+    const end = new Date(d); end.setDate(end.getDate()+1);
+    const f = x => `${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}`;
+    dates = `${f(d)}/${f(end)}`;
+  }else{
+    const s = new Date(`${p.dateRaw}T${p.timeRaw}:00`);
+    const e = new Date(s.getTime() + 2*60*60*1000); // ~2 saat
+    const f = x => `${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;
+    dates = `${f(s)}/${f(e)}`;
+  }
+  let details = "";
+  if(p.idea) details += `Öneri: ${p.idea}\n`;
+  if(p.note) details += `Not: ${p.note}\n`;
+  details += "Bu etkinlik bir randevu davetiyle oluşturuldu 💛";
+  const params = new URLSearchParams({
+    action:"TEMPLATE", text:title, dates, details
+  });
+  if(p.mode === "trip" && p.idea) params.set("location", p.idea);
+  return "https://calendar.google.com/calendar/render?" + params.toString();
+}
+
+function renderSummary(data){
+  const box = document.getElementById("summary");
+  box.innerHTML = "";
+  for(const [k,v] of Object.entries(data)){
+    if(!v) continue;
+    const row = document.createElement("div");
+    row.className = "s-row";
+    row.innerHTML = `<span class="s-k">${k}</span><span class="s-v">${v}</span>`;
+    box.appendChild(row);
+  }
+}
+
+document.getElementById("planForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  if(!validate()) return;
+
+  const data = collect();
+  formMsg.style.color = "var(--muted)";
+  formMsg.textContent = "Gönderiliyor…";
+  sendBtn.disabled = true;
+
+  const useFormspree = CONFIG.formspreeEndpoint && !CONFIG.formspreeEndpoint.includes("YOUR_FORM_ID");
+
+  if(useFormspree){
+    try{
+      const fd = new FormData();
+      fd.append("_subject", "Yeni randevu planın var 💛");
+      if(lastPlan && lastPlan.email){
+        fd.append("email", lastPlan.email);     // Formspree reply-to
+        fd.append("_replyto", lastPlan.email);
+      }
+      for(const [k,v] of Object.entries(data)) fd.append(k, v);
+      const res = await fetch(CONFIG.formspreeEndpoint, {
+        method:"POST", headers:{ "Accept":"application/json" }, body:fd
+      });
+      if(res.ok){ finish(data); }
+      else{ throw new Error("form servisi reddetti"); }
+    }catch(err){
+      formMsg.style.color = "var(--rose)";
+      formMsg.textContent = "Gönderilemedi. Bağlantını kontrol edip tekrar dener misin?";
+      sendBtn.disabled = false;
+    }
+  }else{
+    mailtoFallback(data);
+  }
+});
+
+function mailtoFallback(data){
+  let body = "Randevu planı:%0D%0A%0D%0A";
+  for(const [k,v] of Object.entries(data)){
+    if(v) body += encodeURIComponent(k + ": " + v) + "%0D%0A";
+  }
+  const subject = encodeURIComponent("Yeni randevu planın var 💛");
+  const link = `mailto:${CONFIG.recipientEmail}?subject=${subject}&body=${body}`;
+  window.location.href = link;
+  formMsg.style.color = "var(--rose)";
+  formMsg.textContent = "Mail uygulaman açıldı — göndermek için 'Gönder'e basman yeterli.";
+  setTimeout(()=> finish(data), 900);
+}
+
+const FINEPRINTS = [
+  "İptal politikası: yok. Şaka şaka… belki. 😏",
+  "Geç kalan, kahveleri ısmarlar. ☕",
+  "Bu plan kalbim tarafından onaylanmıştır. 💛",
+  "Kıyafet kuralı: en güzel halin. ✨",
+  "Heyecan seviyesi: tavan. 🚀"
+];
+const DONE_SUBS = {
+  "Akşam Yemeği":"Mum, sofra, biz. Gerisi teferruat. 🍷",
+  "Kahvaltı":"Sabahın en güzel sebebi artık belli. 🥐",
+  "Bir Kahve":"Bir kahvelik sohbet, koca bir hikâyenin başı olabilir. ☕",
+  "Tatil":"Valizleri hazırla, kaçış planı onaylandı. ✈️"
+};
+
+function finish(data){
+  renderSummary(data);
+  // esprili alt başlık + dipnot
+  if(lastPlan && DONE_SUBS[lastPlan.act]){
+    document.getElementById("doneSub").textContent = DONE_SUBS[lastPlan.act];
+  }
+  document.getElementById("fineprint").textContent =
+    FINEPRINTS[Math.floor(Math.random()*FINEPRINTS.length)];
+  // Google Takvim linki
+  document.getElementById("gcalBtn").href = googleCalUrl();
+  show("screen-done");
+  fireShow();
+}
+
+/* ---------- baştan başla ---------- */
+document.getElementById("restartBtn").addEventListener("click", ()=>{
+  document.getElementById("planForm").reset();
+  chosen = null;
+  acts.querySelectorAll(".act").forEach(a=>a.classList.remove("sel"));
+  detailTime.classList.remove("on");
+  detailTrip.classList.remove("on");
+  sendBtn.disabled = true;
+  formMsg.textContent = "";
+  quip.classList.remove("on");
+  noBtn.style.position = "";
+  noBtn.style.left = noBtn.style.top = "";
+  noBtn.style.display = "";
+  const askCard = document.querySelector("#screen-ask .card");
+  askCard.style.opacity = ""; askCard.style.transform = "";
+  show("screen-ask");
+});
+
+/* küçük alt not */
+document.getElementById("foot").textContent =
+  CONFIG.formspreeEndpoint.includes("YOUR_FORM_ID")
+  ? "İpucu: otomatik mail için kodun üstündeki Formspree adresini ayarla."
+  : "";
+</script>
+</body>
+</html>
